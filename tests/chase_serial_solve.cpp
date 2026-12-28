@@ -191,7 +191,8 @@ TYPED_TEST(ChaseSerialSolveTest, ChaseGPU_Solve_Clement_Converges)
 
     chase::Base<T> tol = chase::test::residualBound<chase::Base<T>>(
         getResidualTolerance<T>(), static_cast<chase::Base<T>>(kSolverTol),
-        this->Lambda_.data(), this->nev_, chase::test::gpuOzakiActive());
+        this->Lambda_.data(), this->nev_,
+        chase::test::gpuOzakiFlexibleModuli<chase::Base<T>>());
     for (std::size_t i = 0; i < std::min(std::size_t(5), this->nev_); ++i)
     {
         EXPECT_TRUE(std::isfinite(this->Lambda_[i]))
@@ -245,7 +246,8 @@ TYPED_TEST(ChaseSerialSolveTest, ChaseHIP_Solve_Clement_Converges)
 
     chase::Base<T> tol = chase::test::residualBound<chase::Base<T>>(
         getResidualTolerance<T>(), static_cast<chase::Base<T>>(kSolverTol),
-        this->Lambda_.data(), this->nev_, chase::test::gpuOzakiActive());
+        this->Lambda_.data(), this->nev_,
+        chase::test::gpuOzakiFlexibleModuli<chase::Base<T>>());
     for (std::size_t i = 0; i < std::min(std::size_t(5), this->nev_); ++i)
     {
         EXPECT_TRUE(std::isfinite(this->Lambda_[i]))

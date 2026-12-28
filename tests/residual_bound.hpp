@@ -11,18 +11,27 @@
 #include <cstddef>
 #include <cstdlib>
 #include <limits>
+#include <type_traits>
 
 namespace chase
 {
 namespace test
 {
 
-// True if the GPU filter runs with Ozaki-II emulation in this build and run.
-inline bool gpuOzakiActive()
+// True if the GPU filter of a Hermitian solve with real type R runs with
+// Ozaki-II emulation and selects the number of moduli from the tolerance.
+// This holds only for double-based types and when CHASE_OZAKI_NUM_MODULI is
+// unset; single-precision types use a fixed number of moduli.
+template <typename R>
+bool gpuOzakiFlexibleModuli()
 {
 #if defined(CHASE_ENABLE_OZAKI)
+    if constexpr (!std::is_same_v<R, double>)
+        return false;
     char const* disable = std::getenv("CHASE_DISABLE_OZAKI");
-    return disable == nullptr || std::atoi(disable) == 0;
+    if (disable != nullptr && std::atoi(disable) != 0)
+        return false;
+    return std::getenv("CHASE_OZAKI_NUM_MODULI") == nullptr;
 #else
     return false;
 #endif
@@ -39,7 +48,8 @@ inline bool gpuOzakiActive()
 //   estimated by the largest magnitude of the computed Ritz values. With
 //   c = 64 the bound is 7.6e-3 in single precision for N = 1001; in double
 //   precision it stays far below the usual tolerances.
-// - With Ozaki-II emulation, the number of moduli is chosen so that the
+// - With Ozaki-II emulation and flexible moduli selection (see
+//   gpuOzakiFlexibleModuli), the number of moduli is chosen so that the
 //   error of the product with the scaled matrix (H - cI) / e is below the
 //   solver tolerance, so the absolute error of H V is about
 //   solver_tol * |e| <= solver_tol * ||H||.

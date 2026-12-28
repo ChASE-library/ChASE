@@ -455,7 +455,8 @@ TYPED_TEST(ChaseDistributedSolveGPUTest, pChaseGPU_Solve_Clement_Converges)
         ASSERT_NE(resid, nullptr);
         chase::Base<T> tol = chase::test::residualBound<chase::Base<T>>(
             getResidualToleranceDist<T>(), getResidualToleranceDist<T>(),
-            this->Lambda_.data(), this->nev_, chase::test::gpuOzakiActive());
+            this->Lambda_.data(), this->nev_,
+            chase::test::gpuOzakiFlexibleModuli<chase::Base<T>>());
         for (std::size_t i = 0; i < std::min(std::size_t(5), this->nev_); ++i)
         {
             EXPECT_TRUE(std::isfinite(this->Lambda_[i]))
@@ -545,7 +546,8 @@ TYPED_TEST(ChaseDistributedSolveGPUBlockBlockTest, pChaseGPU_Solve_Clement_Block
         ASSERT_NE(resid, nullptr);
         chase::Base<T> tol = chase::test::residualBound<chase::Base<T>>(
             getResidualToleranceDist<T>(), getResidualToleranceDist<T>(),
-            this->Lambda_.data(), this->nev_, chase::test::gpuOzakiActive());
+            this->Lambda_.data(), this->nev_,
+            chase::test::gpuOzakiFlexibleModuli<chase::Base<T>>());
         for (std::size_t i = 0; i < std::min(std::size_t(5), this->nev_); ++i)
         {
             EXPECT_TRUE(std::isfinite(this->Lambda_[i]))
