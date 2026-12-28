@@ -68,6 +68,13 @@ cublasStatus_t gemmul8Tgemm(
     bool enable_skip_scalB,
     bool skip_scalA,
     bool skip_scalB) {
+  // GEMMul8 treats work == nullptr as a workspace-size query and returns
+  // without computing C. Report it instead of returning success with C unchanged.
+  if (work == nullptr) {
+    std::cerr << "gemmul8Tgemm: Ozaki-II workspace is not allocated; "
+                 "the product was not computed." << std::endl;
+    return CUBLAS_STATUS_NOT_INITIALIZED;
+  }
   (void)gemmul8::gemm<float, gemmul8::Backend::INT8>(
       handle, transa, transb, m, n, k,
       alpha, A, lda, B, ldb, beta, C, ldc,
@@ -99,6 +106,13 @@ cublasStatus_t gemmul8Tgemm(
     bool enable_skip_scalB,
     bool skip_scalA,
     bool skip_scalB) {
+  // GEMMul8 treats work == nullptr as a workspace-size query and returns
+  // without computing C. Report it instead of returning success with C unchanged.
+  if (work == nullptr) {
+    std::cerr << "gemmul8Tgemm: Ozaki-II workspace is not allocated; "
+                 "the product was not computed." << std::endl;
+    return CUBLAS_STATUS_NOT_INITIALIZED;
+  }
   (void)gemmul8::gemm<double, gemmul8::Backend::INT8>(
       handle, transa, transb, m, n, k,
       alpha, A, lda, B, ldb, beta, C, ldc,
@@ -135,6 +149,13 @@ cublasStatus_t gemmul8Tgemm(
   const auto* A_c     = reinterpret_cast<const cuComplex*>(A);
   const auto* B_c     = reinterpret_cast<const cuComplex*>(B);
   auto* C_c           = reinterpret_cast<cuComplex*>(C);
+  // GEMMul8 treats work == nullptr as a workspace-size query and returns
+  // without computing C. Report it instead of returning success with C unchanged.
+  if (work == nullptr) {
+    std::cerr << "gemmul8Tgemm: Ozaki-II workspace is not allocated; "
+                 "the product was not computed." << std::endl;
+    return CUBLAS_STATUS_NOT_INITIALIZED;
+  }
   (void)gemmul8::gemm<cuComplex, gemmul8::Backend::INT8>(
       handle, transa, transb, m, n, k,
       alpha_c, A_c, lda, B_c, ldb, beta_c, C_c, ldc,
@@ -172,6 +193,13 @@ cublasStatus_t gemmul8Tgemm(
   const auto* B_c     = reinterpret_cast<const cuDoubleComplex*>(B);
   auto* C_c           = reinterpret_cast<cuDoubleComplex*>(C);
 
+  // GEMMul8 treats work == nullptr as a workspace-size query and returns
+  // without computing C. Report it instead of returning success with C unchanged.
+  if (work == nullptr) {
+    std::cerr << "gemmul8Tgemm: Ozaki-II workspace is not allocated; "
+                 "the product was not computed." << std::endl;
+    return CUBLAS_STATUS_NOT_INITIALIZED;
+  }
   (void)gemmul8::gemm<cuDoubleComplex, gemmul8::Backend::INT8>(
       handle, transa, transb, m, n, k,
       alpha_c, A_c, lda, B_c, ldb, beta_c, C_c, ldc,
