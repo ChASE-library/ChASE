@@ -20,6 +20,7 @@
 #endif
 #include "Impl/pchase_cpu/pchase_cpu.hpp"
 #include "tests/distributed_gpu_backend.hpp"
+#include "tests/residual_bound.hpp"
 
 using namespace chase;
 
@@ -272,7 +273,9 @@ TYPED_TEST(ChaseDistributedSolveCPUTest, pChaseCPU_Solve_Clement_Converges)
     {
         chase::Base<T>* resid = single->GetResid();
         ASSERT_NE(resid, nullptr);
-        chase::Base<T> tol = getResidualToleranceDist<T>();
+        chase::Base<T> tol = chase::test::residualBound<chase::Base<T>>(
+            getResidualToleranceDist<T>(), getResidualToleranceDist<T>(),
+            this->Lambda_.data(), this->nev_, false);
         for (std::size_t i = 0; i < std::min(std::size_t(5), this->nev_); ++i)
         {
             EXPECT_TRUE(std::isfinite(this->Lambda_[i]))
@@ -280,7 +283,8 @@ TYPED_TEST(ChaseDistributedSolveCPUTest, pChaseCPU_Solve_Clement_Converges)
             EXPECT_TRUE(std::isfinite(resid[i]))
                 << "resid[" << i << "] is not finite";
             EXPECT_LT(resid[i], tol)
-                << "resid[" << i << "] = " << resid[i] << " should be below " << tol;
+                << "resid[" << i << "] = " << resid[i] << " should be below "
+                << tol << " (Lambda = " << this->Lambda_[i] << ")";
         }
     }
     delete single;
@@ -354,7 +358,9 @@ TYPED_TEST(ChaseDistributedSolveCPUBlockBlockTest, pChaseCPU_Solve_Clement_Block
     {
         chase::Base<T>* resid = single->GetResid();
         ASSERT_NE(resid, nullptr);
-        chase::Base<T> tol = getResidualToleranceDist<T>();
+        chase::Base<T> tol = chase::test::residualBound<chase::Base<T>>(
+            getResidualToleranceDist<T>(), getResidualToleranceDist<T>(),
+            this->Lambda_.data(), this->nev_, false);
         for (std::size_t i = 0; i < std::min(std::size_t(5), this->nev_); ++i)
         {
             EXPECT_TRUE(std::isfinite(this->Lambda_[i]))
@@ -362,7 +368,8 @@ TYPED_TEST(ChaseDistributedSolveCPUBlockBlockTest, pChaseCPU_Solve_Clement_Block
             EXPECT_TRUE(std::isfinite(resid[i]))
                 << "resid[" << i << "] is not finite";
             EXPECT_LT(resid[i], tol)
-                << "resid[" << i << "] = " << resid[i] << " should be below " << tol;
+                << "resid[" << i << "] = " << resid[i] << " should be below "
+                << tol << " (Lambda = " << this->Lambda_[i] << ")";
         }
     }
     delete single;
@@ -446,7 +453,10 @@ TYPED_TEST(ChaseDistributedSolveGPUTest, pChaseGPU_Solve_Clement_Converges)
     {
         chase::Base<T>* resid = single->GetResid();
         ASSERT_NE(resid, nullptr);
-        chase::Base<T> tol = getResidualToleranceDist<T>();
+        chase::Base<T> tol = chase::test::residualBound<chase::Base<T>>(
+            getResidualToleranceDist<T>(), getResidualToleranceDist<T>(),
+            this->Lambda_.data(), this->nev_,
+            chase::test::gpuOzakiFlexibleModuli<chase::Base<T>>());
         for (std::size_t i = 0; i < std::min(std::size_t(5), this->nev_); ++i)
         {
             EXPECT_TRUE(std::isfinite(this->Lambda_[i]))
@@ -454,7 +464,8 @@ TYPED_TEST(ChaseDistributedSolveGPUTest, pChaseGPU_Solve_Clement_Converges)
             EXPECT_TRUE(std::isfinite(resid[i]))
                 << "resid[" << i << "] is not finite";
             EXPECT_LT(resid[i], tol)
-                << "resid[" << i << "] = " << resid[i] << " should be below " << tol;
+                << "resid[" << i << "] = " << resid[i] << " should be below "
+                << tol << " (Lambda = " << this->Lambda_[i] << ")";
         }
     }
     delete single;
@@ -533,7 +544,10 @@ TYPED_TEST(ChaseDistributedSolveGPUBlockBlockTest, pChaseGPU_Solve_Clement_Block
     {
         chase::Base<T>* resid = single->GetResid();
         ASSERT_NE(resid, nullptr);
-        chase::Base<T> tol = getResidualToleranceDist<T>();
+        chase::Base<T> tol = chase::test::residualBound<chase::Base<T>>(
+            getResidualToleranceDist<T>(), getResidualToleranceDist<T>(),
+            this->Lambda_.data(), this->nev_,
+            chase::test::gpuOzakiFlexibleModuli<chase::Base<T>>());
         for (std::size_t i = 0; i < std::min(std::size_t(5), this->nev_); ++i)
         {
             EXPECT_TRUE(std::isfinite(this->Lambda_[i]))
@@ -541,7 +555,8 @@ TYPED_TEST(ChaseDistributedSolveGPUBlockBlockTest, pChaseGPU_Solve_Clement_Block
             EXPECT_TRUE(std::isfinite(resid[i]))
                 << "resid[" << i << "] is not finite";
             EXPECT_LT(resid[i], tol)
-                << "resid[" << i << "] = " << resid[i] << " should be below " << tol;
+                << "resid[" << i << "] = " << resid[i] << " should be below "
+                << tol << " (Lambda = " << this->Lambda_[i] << ")";
         }
     }
     
