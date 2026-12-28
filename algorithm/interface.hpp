@@ -48,6 +48,12 @@ class ChaseBase
 {
 public:
     /**
+     * @brief Virtual destructor, so that deleting a solver through a
+     * `ChaseBase` pointer also releases the resources of the derived class.
+     */
+    virtual ~ChaseBase() = default;
+
+    /**
      * @brief Shifts the diagonal of matrix `A` with a specified value `c`.
      *
      * This method applies a shift to the diagonal of the matrix `A` by the
