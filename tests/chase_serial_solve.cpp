@@ -18,8 +18,11 @@
 #include "Impl/chase_gpu/chase_gpu.hpp"
 #endif
 #include "Impl/chase_cpu/chase_cpu.hpp"
+#include "tests/residual_bound.hpp"
 
 using namespace chase;
+
+constexpr double kSolverTol = 1e-10;
 
 template <typename T>
 static chase::Base<T> getResidualTolerance()
@@ -121,7 +124,7 @@ TYPED_TEST(ChaseSerialSolveTest, ChaseCPU_Solve_Clement_Converges)
     single = &cpu_single;
 
     auto& config = single->GetConfig();
-    config.SetTol(1e-10);
+    config.SetTol(kSolverTol);
     config.SetDeg(16);
     config.SetOpt(true);
     config.SetApprox(false);
@@ -132,7 +135,9 @@ TYPED_TEST(ChaseSerialSolveTest, ChaseCPU_Solve_Clement_Converges)
     chase::Base<T>* resid = single->GetResid();
     ASSERT_NE(resid, nullptr);
 
-    chase::Base<T> tol = getResidualTolerance<T>();
+    chase::Base<T> tol = chase::test::residualBound<chase::Base<T>>(
+        getResidualTolerance<T>(), static_cast<chase::Base<T>>(kSolverTol),
+        this->Lambda_.data(), this->nev_, false);
     for (std::size_t i = 0; i < std::min(std::size_t(5), this->nev_); ++i)
     {
         EXPECT_TRUE(std::isfinite(this->Lambda_[i]))
@@ -140,7 +145,8 @@ TYPED_TEST(ChaseSerialSolveTest, ChaseCPU_Solve_Clement_Converges)
         EXPECT_TRUE(std::isfinite(resid[i]))
             << "resid[" << i << "] is not finite";
         EXPECT_LT(resid[i], tol)
-            << "resid[" << i << "] = " << resid[i] << " should be below " << tol;
+            << "resid[" << i << "] = " << resid[i] << " should be below " << tol
+            << " (Lambda = " << this->Lambda_[i] << ")";
     }
     //check the reiduals with this->V_.data(), this->H_.data(), this->Lambda_.data()
     chase::linalg::internal::cpu::residuals(this->N_, this->H_.data(), this->LDH_, this->nev_, this->Lambda_.data(), this->V_.data(), this->N_, resid);
@@ -148,7 +154,8 @@ TYPED_TEST(ChaseSerialSolveTest, ChaseCPU_Solve_Clement_Converges)
     for (std::size_t i = 0; i < this->nev_; ++i)
     {
         EXPECT_LT(resid[i], tol)
-            << "resid[" << i << "] = " << resid[i] << " should be below " << tol;
+            << "resid[" << i << "] = " << resid[i] << " should be below " << tol
+            << " (Lambda = " << this->Lambda_[i] << ")";
         EXPECT_NE(resid[i], 0)
             << "resid[" << i << "] = " << resid[i] << " should not be zero";
     }    
@@ -171,7 +178,7 @@ TYPED_TEST(ChaseSerialSolveTest, ChaseGPU_Solve_Clement_Converges)
     single = &gpu_single;
 
     auto& config = single->GetConfig();
-    config.SetTol(1e-10);
+    config.SetTol(kSolverTol);
     config.SetDeg(16);
     config.SetOpt(true);
     config.SetApprox(false);
@@ -182,7 +189,9 @@ TYPED_TEST(ChaseSerialSolveTest, ChaseGPU_Solve_Clement_Converges)
     chase::Base<T>* resid = single->GetResid();
     ASSERT_NE(resid, nullptr);
 
-    chase::Base<T> tol = getResidualTolerance<T>();
+    chase::Base<T> tol = chase::test::residualBound<chase::Base<T>>(
+        getResidualTolerance<T>(), static_cast<chase::Base<T>>(kSolverTol),
+        this->Lambda_.data(), this->nev_, chase::test::gpuOzakiActive());
     for (std::size_t i = 0; i < std::min(std::size_t(5), this->nev_); ++i)
     {
         EXPECT_TRUE(std::isfinite(this->Lambda_[i]))
@@ -190,7 +199,8 @@ TYPED_TEST(ChaseSerialSolveTest, ChaseGPU_Solve_Clement_Converges)
         EXPECT_TRUE(std::isfinite(resid[i]))
             << "resid[" << i << "] is not finite";
         EXPECT_LT(resid[i], tol)
-            << "resid[" << i << "] = " << resid[i] << " should be below " << tol;
+            << "resid[" << i << "] = " << resid[i] << " should be below " << tol
+            << " (Lambda = " << this->Lambda_[i] << ")";
     }
 
     //check the reiduals with this->V_.data(), this->H_.data(), this->Lambda_.data()
@@ -199,7 +209,8 @@ TYPED_TEST(ChaseSerialSolveTest, ChaseGPU_Solve_Clement_Converges)
     for (std::size_t i = 0; i < this->nev_; ++i)
     {
         EXPECT_LT(resid[i], tol)
-            << "resid[" << i << "] = " << resid[i] << " should be below " << tol;
+            << "resid[" << i << "] = " << resid[i] << " should be below " << tol
+            << " (Lambda = " << this->Lambda_[i] << ")";
         EXPECT_NE(resid[i], 0)
             << "resid[" << i << "] = " << resid[i] << " should not be zero";
     }
@@ -221,7 +232,7 @@ TYPED_TEST(ChaseSerialSolveTest, ChaseHIP_Solve_Clement_Converges)
     single = &hip_single;
 
     auto& config = single->GetConfig();
-    config.SetTol(1e-10);
+    config.SetTol(kSolverTol);
     config.SetDeg(16);
     config.SetOpt(true);
     config.SetApprox(false);
@@ -232,7 +243,9 @@ TYPED_TEST(ChaseSerialSolveTest, ChaseHIP_Solve_Clement_Converges)
     chase::Base<T>* resid = single->GetResid();
     ASSERT_NE(resid, nullptr);
 
-    chase::Base<T> tol = getResidualTolerance<T>();
+    chase::Base<T> tol = chase::test::residualBound<chase::Base<T>>(
+        getResidualTolerance<T>(), static_cast<chase::Base<T>>(kSolverTol),
+        this->Lambda_.data(), this->nev_, chase::test::gpuOzakiActive());
     for (std::size_t i = 0; i < std::min(std::size_t(5), this->nev_); ++i)
     {
         EXPECT_TRUE(std::isfinite(this->Lambda_[i]))
@@ -240,14 +253,16 @@ TYPED_TEST(ChaseSerialSolveTest, ChaseHIP_Solve_Clement_Converges)
         EXPECT_TRUE(std::isfinite(resid[i]))
             << "resid[" << i << "] is not finite";
         EXPECT_LT(resid[i], tol)
-            << "resid[" << i << "] = " << resid[i] << " should be below " << tol;
+            << "resid[" << i << "] = " << resid[i] << " should be below " << tol
+            << " (Lambda = " << this->Lambda_[i] << ")";
     }
 
     chase::linalg::internal::cpu::residuals(this->N_, this->H_.data(), this->LDH_, this->nev_, this->Lambda_.data(), this->V_.data(), this->N_, resid);
     for (std::size_t i = 0; i < this->nev_; ++i)
     {
         EXPECT_LT(resid[i], tol)
-            << "resid[" << i << "] = " << resid[i] << " should be below " << tol;
+            << "resid[" << i << "] = " << resid[i] << " should be below " << tol
+            << " (Lambda = " << this->Lambda_[i] << ")";
         EXPECT_NE(resid[i], 0)
             << "resid[" << i << "] = " << resid[i] << " should not be zero";
     }
